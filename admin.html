@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Panel Administrador</title>
+<link rel="stylesheet" href="">
+<style>
+body { font-family: Arial, sans-serif; background:#f4f4f4; padding:20px; }
+h2 { text-align:center; margin-bottom:20px; }
+.tab-container {
+  display:flex; justify-content:flex-start; gap:10px; margin-bottom:20px;
+}
+.tab { padding:10px 20px; background:#007bff; color:white; border-radius:5px; cursor:pointer; }
+.tab.active { background:#0056b3; }
+.section { display:none; background:white; padding:20px; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.1); }
+.section.active { display:block; }
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+th { background:#007bff; color:white; }
+button { padding:5px 10px; margin:5px; border:none; border-radius:5px; cursor:pointer; }
+button.edit { background:#ffc107; color:white; }
+button.add { background:#28a745; color:white; }
+button.delete { background:#dc3545; color:white; }
+input, select { padding:5px; margin:5px; border-radius:5px; border:1px solid #ccc; }
+</style>
+</head>
+<body>
+
+<h2>Panel Administrador</h2>
+
+<div class="tab-container">
+  <div class="tab active" data-target="grafica">Votos</div>
+  <div class="tab" data-target="candidatos">Candidatos</div>
+  <div class="tab" data-target="votantes">Votantes</div>
+</div>
+
+<!-- Sección Votos -->
+<div id="grafica" class="section active">
+  <canvas id="votosChart" width="400" height="200"></canvas>
+</div>
+
+<!-- Sección Candidatos -->
+<div id="candidatos" class="section">
+  <h3>Administrar Candidatos</h3>
+  <table id="tablaCandidatos">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Tipo</th>
+        <th>Partido</th>
+        <th>Descripción</th>
+        <th>Foto URL</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <h4>Agregar Nuevo Candidato</h4>
+  <input type="text" id="cNombre" placeholder="Nombre">
+  <select id="cTipo">
+    <option value="presidente">Presidente</option>
+    <option value="alcalde">Alcalde</option>
+  </select>
+  <input type="text" id="cPartido" placeholder="Partido">
+  <input type="text" id="cDescripcion" placeholder="Descripción">
+  <input type="text" id="cFoto" placeholder="URL Foto">
+  <button class="add" id="addCandidato">Agregar</button>
+</div>
+
+<!-- Sección Votantes -->
+<div id="votantes" class="section">
+  <h3>Votantes</h3>
+  <button id="exportExcel">Exportar Excel</button>
+  <table id="tablaVotantes">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Identidad</th>
+        <th>Tipo</th>
+        <th>Candidato</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="script.js"></script>
+<script>
+// --- Tabs ---
+const tabs = document.querySelectorAll('.tab');
+const sections = document.querySelectorAll('.section');
+tabs.forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    tabs.forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    sections.forEach(sec=>sec.classList.remove('active'));
+    document.getElementById(tab.dataset.target).classList.add('active');
+  });
+});
+
+// --- Inicializar Admin ---
+function initAdmin(){
+  // Cargar candidatos si no hay
+  window.candidatos = JSON.parse(localStorage.getItem("candidatos")) || [
+    { nombre: "Nasry Asfura", tipo: "presidente", foto: "image.png", partido: "Partido Azul", descripcion: "Educación y salud para todos." },
+    { nombre: "Rixi Moncada", tipo: "presidente", foto: "image2.png", partido: "Partido Verde", descripcion: "Seguridad y empleo digno." },
+    { nombre: "Jorge Aldana", tipo: "alcalde", foto: "image4.png", partido: "Partido Rojo", descripcion: "Mejor transporte y parques." },
+    { nombre: "Roberto Contretas", tipo: "alcalde", foto: "image5.png", partido: "Partido Amarillo", descripcion: "Infraestructura y servicios locales." }
+  ];
+  localStorage.setItem("candidatos", JSON.stringify(window.candidatos));
+
+  // Cargar votos
+  window.votes = JSON.parse(localStorage.getItem("votes")) || [];
+
+  // --- Gráfica ---
+  const ctx = document.getElementById("votosChart").getContext("2d");
+  function actualizarGrafica(){
+    const conteo = {};
+    window.votes.forEach(v=>{ conteo[v.candidato] = (conteo[v.candidato] || 0) + 1; });
+    const colors = Object.keys(conteo).map(()=>`hsl(${Math.random()*360},70%,50%)`);
+    if(window.chart) window.chart.destroy();
+    window.chart = new Chart(ctx,{
+      type:'bar',
+      data:{ labels:Object.keys(conteo), datasets:[{label:'Votos', data:Object.values(conteo), backgroundColor:colors}]},
+      options:{ plugins:{ legend:{display:false}, tooltip:{callbacks:{ label: function(context){ return `${context.label}: ${context.raw} votos`; }}}}}
+    });
+  }
+  actualizarGrafica();
+
+  // --- Tabla Votantes ---
+  function actualizarTablaVotantes(){
+    const tbody = document.querySelector("#tablaVotantes tbody");
+    tbody.innerHTML="";
+    window.votes.forEach(v=>{
+      const row=document.createElement("tr");
+      row.innerHTML=`<td>${v.nombre}</td><td>${v.identidad}</td><td>${v.tipo}</td><td>${v.candidato}</td>`;
+      tbody.appendChild(row);
+    });
+  }
+  actualizarTablaVotantes();
+
+  // --- Exportar Excel ---
+  document.getElementById("exportExcel").addEventListener("click",()=>{
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.table_to_sheet(document.getElementById("tablaVotantes"));
+    XLSX.utils.book_append_sheet(wb,ws,"Votantes");
+    XLSX.writeFile(wb,"votantes.xlsx");
+  });
+
+  // --- Tabla Candidatos ---
+  function actualizarTablaCandidatos(){
+    const tbody = document.querySelector("#tablaCandidatos tbody");
+    tbody.innerHTML="";
+    window.candidatos.forEach((c,index)=>{
+      const row=document.createElement("tr");
+      row.innerHTML=`<td>${c.nombre}</td><td>${c.tipo}</td><td>${c.partido}</td>
+        <td>${c.descripcion}</td><td>${c.foto}</td>
+        <td>
+          <button class="edit" onclick="editarCandidato(${index})">Editar</button>
+          <button class="delete" onclick="eliminarCandidato(${index})">Eliminar</button>
+        </td>`;
+      tbody.appendChild(row);
+    });
+  }
+  actualizarTablaCandidatos();
+
+  // --- Agregar Candidato ---
+  document.getElementById("addCandidato").onclick=()=>{
+    const nuevo={
+      nombre: document.getElementById("cNombre").value,
+      tipo: document.getElementById("cTipo").value,
+      partido: document.getElementById("cPartido").value,
+      descripcion: document.getElementById("cDescripcion").value,
+      foto: document.getElementById("cFoto").value
+    };
+    window.candidatos.push(nuevo);
+    localStorage.setItem("candidatos", JSON.stringify(window.candidatos));
+    actualizarTablaCandidatos();
+    actualizarGrafica();
+    document.getElementById("cNombre").value="";
+    document.getElementById("cPartido").value="";
+    document.getElementById("cDescripcion").value="";
+    document.getElementById("cFoto").value="";
+  };
+
+  // --- Editar Candidato ---
+  window.editarCandidato=(index)=>{
+    const c=window.candidatos[index];
+    const nombre=prompt("Nombre:",c.nombre); if(nombre)c.nombre=nombre;
+    const tipo=prompt("Tipo (presidente/alcalde):",c.tipo); if(tipo)c.tipo=tipo;
+    const partido=prompt("Partido:",c.partido); if(partido)c.partido=partido;
+    const desc=prompt("Descripción:",c.descripcion); if(desc)c.descripcion=desc;
+    const foto=prompt("URL Foto:",c.foto); if(foto)c.foto=foto;
+    localStorage.setItem("candidatos",JSON.stringify(window.candidatos));
+    actualizarTablaCandidatos();
+    actualizarGrafica();
+  };
+
+  // --- Eliminar Candidato ---
+  window.eliminarCandidato=(index)=>{
+    if(confirm("¿Eliminar candidato?")){
+      window.candidatos.splice(index,1);
+      localStorage.setItem("candidatos",JSON.stringify(window.candidatos));
+      actualizarTablaCandidatos();
+      actualizarGrafica();
+    }
+  };
+}
+initAdmin();
+</script>
+</body>
+</html>

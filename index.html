@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Votación</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container" id="loginContainer">
+    <h2>Iniciar Sesión</h2>
+    <form id="loginForm">
+      <input type="text" id="loginIdentidad" placeholder="Número de Identidad" required>
+      <input type="password" id="loginPassword" placeholder="Contraseña" required>
+      <button type="submit">Ingresar</button>
+    </form>
+    <p>¿No tienes cuenta? <a href="#" id="showRegister">Regístrate</a></p>
+  </div>
+
+  <div class="container hidden" id="registerContainer">
+    <h2>Registro</h2>
+    <form id="registerForm">
+      <input type="text" id="nombre" placeholder="Nombre" required>
+      <input type="text" id="apellido" placeholder="Apellido" required>
+      <input type="email" id="correo" placeholder="Correo" required>
+      <input type="text" id="identidad" placeholder="Número de Identidad" required>
+      <input type="text" id="departamento" placeholder="Departamento" required>
+      <input type="password" id="password" placeholder="Contraseña" required>
+      <select id="rol" required>
+        <option value="votante">Votante</option>
+        <option value="admin">Administrador</option>
+      </select>
+      <button type="submit">Registrar</button>
+    </form>
+    <p><a href="#" id="showLogin">Ya tengo cuenta</a></p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

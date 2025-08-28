@@ -1,0 +1,95 @@
+/* style.css */
+
+/* Fuente y colores generales */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+    background: url('image copy.png') no-repeat center center fixed;
+    background-size: cover;
+    position: relative;
+    height: 50vh;
+}
+
+/* Capa semi-transparente sobre la bandera */
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.7); /* blanco semi-transparente */
+    z-index: 0;
+}
+
+/* Contenedor de formularios */
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 40px;
+    background-color: rgba(0, 123, 255, 0.1); /* azul claro semi-transparente */
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+/* Encabezados */
+.container h2 {
+    margin-bottom: 20px;
+    color: #0033A0; /* Azul bandera Honduras */
+    font-size: 28px;
+}
+
+/* Inputs */
+.container input, .container select {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.container input:focus, .container select:focus {
+    border-color: #0033A0;
+    box-shadow: 0 0 8px rgba(0, 51, 160, 0.5);
+}
+
+/* Botones */
+.container button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    background-color: #0033A0; /* azul Honduras */
+    color: #fff;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.container button:hover {
+    background-color: #0056d2;
+}
+
+/* Links */
+.container p a {
+    color: #0033A0;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container p a:hover {
+    text-decoration: underline;
+}
+
+/* Ocultar formularios */
+.hidden {
+    display: none;
+}
